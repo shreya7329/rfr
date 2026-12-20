@@ -1,0 +1,44 @@
+#include <math.h>
+
+const int THERMISTOR_PIN = A0;
+const float R_FIXED = 10000.0;
+const float R_NOMINAL = 10000.0;
+const float BETA = 3950.0;
+const float T_NOMINAL = 298.15;
+
+float getTemperature(int pin) {
+  int adc = analogRead(pin);
+  if (adc <= 0 || adc >= 1023) return NAN;
+
+  // Thermistor resistance
+  float resistance =
+    R_FIXED * (1023.0 / adc - 1.0);
+
+  // Beta equation
+  float tempK = 1.0 / (
+    (1.0 / T_NOMINAL) +
+    (1.0 / BETA) *
+    log(resistance / R_NOMINAL)
+  );
+  return tempK - 273.15;
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float temp = getTemperature(THERMISTOR_PIN);
+
+  Serial.print("T1: ");
+
+  if (isnan(temp)) {
+    Serial.print("Error");
+  } else {
+    Serial.print(temp, 2);
+    Serial.print(" C");
+  }
+
+  Serial.println();
+  delay(1000);
+} 
